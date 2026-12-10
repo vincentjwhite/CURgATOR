@@ -1,0 +1,19 @@
+name: curgator
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10.*
+  - pip
+  - fastapi=0.138.*
+  - uvicorn=0.52.*
+  - python-multipart
+  - numpy=2.2.*
+  - pandas=2.3.*
+  - scipy=1.15.*
+  - rdkit=2025.09.*
+  - pydantic=2.13.*
+  - tqdm
+  - pip:
+      - mapchiral
+      - -e .

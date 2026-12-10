@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "curgator"
+version = "0.1.0"
+description = "CURgATOR cheminformatics pipeline and web application"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "rdkit",
+    "mapchiral",
+    "tqdm",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+ 
+<head>
+    <title>About CURgATOR</title>
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <style>
+        .site-footer {
+            margin-top: 10px;
+            padding: 10px 0;
+            background: #e6ebff;
+            border-top: 1px solid #ddd;
+            text-align: center;
+        }
+        .footer-content p {
+            font-size: 12px;
+            margin: 4px 0;
+        }
+        .footer-small {
+            font-size: 12px;
+            color: #FA4616;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            flex: 1;
+        }
+    </style>
+</head>
+ 
+<body>
+ 
+<div class="navbar">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/runpage">Submit Job</a>
+    <a href="/dashboard">Project Dashboard</a>
+</div>
+ 
+<div class="container">
+ 
+    <h1>About The CURgATOR</h1>
+ 
+    <p>
+        <b>Input:</b> Users must provide a .csv with at least two columns "SMILES String" and "InChI"
+    </p>
+ 
+    <p><b>Step 1 - Removal of Compounds with Missing InChI</b></p>
+    <p>
+        The CURgATOR parses the dataset for any rows missing a InChI, these rows
+        are removed from the data set and saved into a separate log.
+    </p>
+    <p><b>Step 2 - Pre-Standardization Deduplication</b></p>
+    <p>
+        The CURgATOR parses the dataset for any rows with duplicated InChI. In 
+        the case of duplicates, the first instance is retained, all others are 
+        saved into a separate log.
+    </p>
+    <p><b>Step 3 - Pre-Standardization Structural Complexity Filter</b></p>
+    <p>
+        The CURgATOR generates a RDKit mol object from InChI for all remaining 
+        rows. Any rows corresponding to a compound with 3 or less heavy atoms 
+        (any element other than H) or a compound with no carbons are saved into 
+        a separate log.
+    </p>
+    <p><b>Step 4 - Standardization</b></p>
+    <p>
+        The CURgATOR runs each remaining mol object through a series of primary 
+        sanitization, fragment picking, normalization, neutralization (only if 
+        chemically valid), and finally secondary santization. If an object failes
+        standardization, it is removed from the dataset and saved to a separate 
+        log. Following this process, Canonical Standardized SMILES, InChI, and 
+        InChI Keys are created for each remaining compound. Compounds are also
+        assigned a stereochemistry flag to indicate the level of stereocenter 
+        annotation. 0 indicates not stereocenters present. 1 indicates that the 
+        number of defined stereocenters is less than then number of total 
+        stereocenters. 2 indicates that all stereocenters are defined.
+    </p>
+    <p>
+        <b>Note:</b>The largest fragment chooser identifies non covalent bonds 
+        and selects the largest fragment. Its main purpose is for desalting.
+    </p>
+    <p><b>Step 5 - Post-Standardization Deduplication</b></p>
+    <p>
+        Since standardization is designed to remove salts, some resulting 
+        compounds may be the same. As such, it is important to perform 
+        deduplication a second time. The CURgATOR uses the generated Canonical 
+        Standardized InChI for the second deduplication.
+    </p>
+    <p><b>Step 6 - Post-Standardization Structural Complexity Filter</b></p>
+    <p>
+        Similar to having a second deduplication phase, a second structural 
+        complexity filter is put in place as a safe gaurd. Most datasets should 
+        not see a heavy loss of compounds at this stage.
+    </p>
+    <p><b>Step 7 - RDKit Physiochemical Feature Calculation</b></p>
+    <p>
+        The CURgATOR generates a total of 16 new descriptors for each remaining
+        compound. This includes Molecular Weight, AlogP, Topological Polar Surface 
+        Area, QED Likeness, Molecular Formula, Total Atom Count, Heavy Atom Count, 
+        Formal Charge, Hydrogen Bond Acceptors, Hydrogen Bond Donors, Rotatable 
+        Bond Count, Aromatic Ring Count, Fraction sp3 C, Chiral Center Count, Murko
+        Scaffold, and # of Lipinski Rule of Five Violations.
+    </p>
+    <p><b>Step 8 - Extreme Compound Filter</b></p>
+    <p>
+        After featurization, The CURgATOR will parse the data and remove compounds
+        deemed to be extreme based on specified physiochemical descriptors. This 
+        step is not intended to removed pertinent chemistry. When given a dataset
+        comprised of all COCONUT and ChEMBL compounds, the filter removed less than 
+        1% of the remaining compounds at this stage.
+    </p>
+    <p><b>Step 9 - Fingerprint Set Generation</b></p>
+    <p>
+        The CURgATOR will generate 8 different molecular fingerprints across 3 different
+        types. This includes ECFP4 Count, ECFP4 Binary, ECFP6 Count, ECFP6 Binary, AP Count
+        AP Binary, MAP4C and MAP6C fingerprints. Output includes "raw" .h5 files for each 
+        of the 8 fingerprints and "filtered" .h5 files for each of the 8 fingerprints. If
+        a compound is unable to generate a fingerprint for each of the 8 types, it will be 
+        present in the raw .h5 files for the fingerprint where it was successful but not the 
+        filtered .h5 files. If a compound is present in the .h5 files, it indicates that 
+        fingerprint generation for that compound was successful for all 8 fingerprints.
+    </p>
+
+    <p>
+        <b>Output:</b> Users will be able to download a .zip file for each job. File contents
+        include a complete audit trail of including intermediate datasets and removed compound
+        logs from Steps 1 throuhg 9, a pipeline summary log (which is also available on the
+        dashboard), and .h5 files for each fingerprint type.
+    </p>
+    
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <p><strong>CURgATOR — A tool for ALL scientists</strong></p>
+        <p class="footer-small">The Luesch Lab · University of Florida · College of Pharmacy · Department of Medicinal Chemistry</p>
+    </div>
+</footer>
+    
+</body>
+ 
+</html>
+ 

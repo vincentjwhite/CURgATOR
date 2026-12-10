@@ -1,0 +1,31 @@
+# Runtime job outputs, status tracking, and temporary artifacts
+jobs/
+status/
+tmp/
+*.tmp
+*.log
+
+# Python bytecode, build artifacts, and editable install metadata
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Large local data / archives / model weights (if placed locally)
+*.csv
+*.parquet
+*.zip
+*.tar.gz
+*.h5
+*.pt
+
+# Environment secrets and OS clutter
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+    <title>Submit a Job to The CURgATOR</title>
+ 
+    <link rel="stylesheet" href="/static/styles.css">
+ 
+    <style>
+        .spinner {
+            margin: 20px auto;
+            border: 5px solid #eee;
+            border-top: 5px solid #FA4616;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #jobTable {
+            width: 100%;
+        }
+        .status-box {
+            margin-top: 20px;
+            font-weight: 500;
+        }
+        .card {
+            width: 90%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .add-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #0021A5;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px auto 4px auto;
+            padding: 0;
+        }
+        .add-btn:hover {
+            background: #0044cc;
+        }
+        .job-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e6e6e6;
+            border-radius: 10px;
+            background: #fafafa;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+        .job-row:hover {
+            background: #f3f6ff;
+            border-color: #cfd8ff;
+        }
+        .fileInput {
+            flex: 2;
+        }
+        .jobNameInput {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+        }
+        .jobNameInput:focus {
+            border-color: #0021A5;
+        }
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        .delete-btn:hover {
+            color: #d00;
+            background: #ffecec;
+        }
+        .submit-wrap {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+        }
+        .submit-btn {
+            background: #FA4616;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+        }
+        .submit-btn:hover {
+            background: #d93d12;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .file-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .file-label input[type="file"] {
+            display: none;
+        }
+        .file-btn {
+            background: #f0f3ff;
+            color: #0021A5;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #d6dcff;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .file-btn:hover {
+            background: #e3e9ff;
+            border-color: #b9c6ff;
+        }
+        .site-footer {
+            margin-top: 10px;
+            padding: 10px 0;
+            background: #e6ebff;
+            border-top: 1px solid #ddd;
+            text-align: center;
+        }
+        .footer-content p {
+            font-size: 12px;
+            margin: 4px 0;
+        }
+        .footer-small {
+            font-size: 12px;
+            color: #FA4616;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            flex: 1;
+        }
+ 
+    </style>
+ 
+</head>
+ 
+<body>
+ 
+<div class="navbar">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/runpage">Submit Job</a>
+    <a href="/dashboard">Project Dashboard</a>
+</div>
+ 
+<div class="container">
+ 
+    <h1>Submit a Job to The CURgATOR</h1>
+ 
+    <div class="card">
+ 
+        <div id="jobTable"></div>
+ 
+        <button class="add-btn" onclick="addRow()">+</button>
+
+        <div style="margin-top: 15px;">
+            <strong>Select Fingerprints</strong><br>
+             
+            <label><input type="checkbox" class="fpOpt" value="ecfp4_binary" checked> ECFP4 Binary</label><br>
+            <label><input type="checkbox" class="fpOpt" value="ecfp4_count" checked> ECFP4 Count</label><br>
+            <label><input type="checkbox" class="fpOpt" value="ecfp6_binary" checked> ECFP6 Binary</label><br>
+            <label><input type="checkbox" class="fpOpt" value="ecfp6_count" checked> ECFP6 Count</label><br>
+            <label><input type="checkbox" class="fpOpt" value="ap_binary" checked> AP Binary</label><br>
+            <label><input type="checkbox" class="fpOpt" value="ap_count" checked> AP Count</label><br>
+            <label><input type="checkbox" class="fpOpt" value="map4c" checked> MAP4C</label><br>
+            <label><input type="checkbox" class="fpOpt" value="map6c" checked> MAP6C</label><br>
+        </div>
+        
+        <div class="submit-wrap">
+        <button class="submit-btn" onclick="submitAll()">Submit Job(s)</button>
+        </div>
+         
+        <div class="status-box" id="status"></div>
+ 
+    </div>
+ 
+</div>
+ 
+<script>
+
+async function submitAll() {
+    const status = document.getElementById("status");
+    const rows = document.querySelectorAll("#jobTable > div");
+    const selectedFPS = Array.from(document.querySelectorAll(".fpOpt"))
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+
+    if (selectedFPS.length === 0) {
+        status.style.color = "#FA4616";
+        status.innerText = "Submission requires that at least one fingeprint is selected.";
+        return;
+    }
+ 
+    let hasValidFile = false;
+ 
+    for (const row of rows) {
+        const fileInput = row.querySelector(".fileInput");
+        if (fileInput.files.length) {
+            hasValidFile = true;
+            break;
+        }
+    }
+ 
+    if (!hasValidFile) {
+        status.style.color = "#FA4616";
+        status.innerText = "Please upload file first.";
+        return;
+    }
+ 
+    status.style.color = "#0021A5";
+    status.innerText = "Submitting Jobs...";
+ 
+    for (const row of rows) {
+        const fileInput = row.querySelector(".fileInput");
+        const jobNameInput = row.querySelector(".jobNameInput");
+ 
+        if (!fileInput.files.length) continue;
+ 
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+        formData.append("job_name", jobNameInput.value || fileInput.files[0].name);
+        formData.append("selected_fps_list", JSON.stringify(selectedFPS));
+ 
+        try {
+            await fetch("/run", {
+                method: "POST",
+                body: formData
+            });
+        } catch (err) {
+            console.error("Submission failed:", err);
+        }
+    }
+ 
+    status.style.color = "#0021A5";
+    status.innerText = "Job(s) submitted. Check dashboard.";
+}
+ 
+function addRow() {
+    const container = document.getElementById("jobTable");
+ 
+    const row = document.createElement("div");
+ 
+    row.className = "job-row";
+ 
+    row.innerHTML = `
+        <label class="file-label">
+            <input type="file" class="fileInput" />
+            <span class="file-btn">Choose File</span>
+        </label>
+        <span class="file-name">No file chosen</span>
+        <input type="text" class="jobNameInput" placeholder="Job name" />
+        <button class="delete-btn" onclick="this.parentElement.remove()">✕</button>
+    `;
+
+    const fileInput = row.querySelector(".fileInput");
+    const fileName = row.querySelector(".file-name");
+     
+    fileInput.addEventListener("change", () => {
+        fileName.textContent = fileInput.files.length
+            ? fileInput.files[0].name
+            : "No file chosen";
+    });
+    
+    container.appendChild(row);
+}
+
+addRow();
+    
+</script>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <p><strong>CURgATOR — A tool for ALL scientists</strong></p>
+        <p class="footer-small">The Luesch Lab · University of Florida · College of Pharmacy · Department of Medicinal Chemistry</p>
+    </div>
+</footer>
+    
+</body>
+</html>
+ 
+ 

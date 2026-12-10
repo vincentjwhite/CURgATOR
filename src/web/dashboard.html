@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+    <head>
+    <title>CURgATOR Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    
+    <style>
+    
+    table.card {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    table.card thead tr {
+        background: #f3f5ff;
+    }
+    table.card th, table.card td {
+        padding: 12px 14px;
+        text-align: left;
+        font-size: 14px;
+    }
+    table.card tbody tr:nth-child(even) {
+        background: #fafafa;
+    }
+    .status {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .status.queued {
+        background: #fff4e5;
+        color: #b85c00;
+    }
+    .status.running {
+        background: #e8f0ff;
+        color: #0021A5;
+    }
+    .status.completed {
+        background: #e7f8ee;
+        color: #1f7a3f;
+    }
+    .status.failed {
+        background: #ffe8e8;
+        color: #b00020;
+    }
+    .download-btn {
+        color: #0021A5;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .download-btn:hover {
+        text-decoration: underline;
+    }
+    .empty-row {
+        text-align: center;
+        padding: 20px;
+        color: #777;
+    }
+    .job-row-click {
+        cursor: pointer;
+        transition: background 0.15s ease;
+    }
+    .job-row-click:hover {
+        background: #f4f7ff !important;
+    }
+    .job-name-cell {
+        font-weight: 400;
+        color: #0021A5;
+    }
+    .job-arrow {
+        color: #999;
+        font-size: 12px;
+        margin-left: 6px;
+    }
+    .site-footer {
+        margin-top: 10px;
+        padding: 10px 0;
+        background: #e6ebff;
+        border-top: 1px solid #ddd;
+        text-align: center;
+    }
+    .footer-content p {
+        font-size: 12px;
+        margin: 4px 0;
+    }
+    .footer-small {
+        font-size: 12px;
+        color: #FA4616;
+    }
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    .container {
+        flex: 1;
+    }
+ 
+    </style>
+ 
+</head>
+
+<body>
+ 
+<div class="navbar">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/runpage">Submit Job</a>
+    <a href="/dashboard">Project Dashboard</a>
+</div>
+ 
+<div class="container">
+    <h1>Project Dashboard</h1>
+ 
+    <table class="card" style="width:100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th>Job Name</th>
+                <th>Job ID</th>
+                <th>Time Submitted</th>
+                <th>Time Completed</th>
+                <th>Status</th>
+                <th>Download</th>
+            </tr>
+        </thead>
+ 
+        <tbody id="jobs">
+        </tbody>
+    </table>
+</div>
+ 
+<script>
+ 
+async function loadJobs() {
+    try {
+        const res = await fetch("/jobs");
+        const jobs = await res.json();
+        const table = document.getElementById("jobs");
+ 
+        if (!Array.isArray(jobs) || jobs.length === 0) {
+            table.innerHTML = `
+                <tr>
+                <td colspan="6" class="empty-row">
+                    No jobs submitted yet.
+                </td>
+                </tr>`;
+            return;
+        }
+ 
+        table.innerHTML = jobs.map(j => {
+ 
+            const submittedDate = j.submitted_time ? new Date(j.submitted_time) : null;
+            const completedDate = j.completed_time ? new Date(j.completed_time) : null;
+            
+            const formattedSubmitted = submittedDate
+                ? submittedDate.toLocaleString([], {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+                : "-";
+            
+            const formattedCompleted = completedDate
+                ? completedDate.toLocaleString([], {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+                : "-";
+            
+            const statusClass = (j.status || "").toLowerCase();
+            
+            const statusLabel = (j.status || "")
+                .charAt(0).toUpperCase() + (j.status || "").slice(1);
+ 
+            return `
+<tr onclick="openDrawer('${j.job_id}', '${j.status}')" class="job-row-click">
+    <td class="job-name-cell">
+        ${j.job_name || "Unamed"}
+    </td>
+    <td>${j.job_id}</td>
+    <td>${formattedSubmitted}</td>
+    <td>${formattedCompleted}</td>
+    <td><span class="status ${statusClass}">${statusLabel}</span></td>
+<td>
+    ${j.status ==="completed"
+        ?`<a class="download-btn"
+              href="/download/${j.job_id}"
+              onclick="event.stopPropagation()">Download</a>`
+        :"—"}
+</td>
+</tr>
+`;
+
+        }).join("");
+ 
+    } catch (err) {
+        console.error("Dashboard load failed:", err);
+    }
+}
+
+async function openDrawer(jobId, status) {
+    const drawer = document.getElementById("drawer");
+    const content = document.getElementById("drawerContent");
+ 
+    drawer.style.right = "0";
+    content.innerText = "Loading summary...";
+ 
+    if (status !== "completed") {
+        content.innerText = "Job not completed yet.";
+        return;
+    }
+ 
+    try {
+        const res = await fetch(`/job/${jobId}/summary`);
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+            content.innerText = "No summary available for this job.";
+            return;
+        }
+ 
+        const formatted = data.summary
+            .replace(/^Step.*$/gm, '<b>$&</b>')
+            .replace(/\n/g, "<br>");
+        content.innerHTML = data.summary
+        
+    } catch (err) {
+        console.error(err);
+        content.innerText = "Failed to load summary.";
+    }
+}
+ 
+ 
+function closeDrawer() {
+    document.getElementById("drawer").style.right = "-460px";
+}
+ 
+ 
+setInterval(loadJobs, 2000);
+ 
+loadJobs();
+ 
+</script>
+
+<div id="drawer" style="
+    position: fixed;
+    top: 0;
+    right: -460px;
+    width: 420px;
+    height: 100%;
+    background: white;
+    box-shadow: -3px 0 12px rgba(0,0,0,0.15);
+    padding: 18px;
+    transition: right 0.25s ease;
+    z-index: 9999;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.6;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Job Summary</h3>
+        <button onclick="closeDrawer()" style="
+            border:none;
+            background:transparent;
+            font-size:18px;
+            cursor:pointer;
+        ">✕</button>
+    </div>
+ 
+    <hr>
+ 
+    <div id="drawerContent" style="
+        white-space: pre-wrap;
+        font-family: inherit;
+        line-height: 1.4;
+    "></div>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <p><strong>CURgATOR — A tool for ALL scientists</strong></p>
+        <p class="footer-small">The Luesch Lab · University of Florida · College of Pharmacy · Department of Medicinal Chemistry</p>
+    </div>
+</footer>
+    
+</body>
+</html>
+ 
+ 

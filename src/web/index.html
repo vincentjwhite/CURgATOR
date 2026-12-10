@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+ 
+<head>
+ 
+    <title>The CURgATOR</title>
+ 
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <style>
+    .site-footer {
+        margin-top: 10px;
+        padding: 10px 0;
+        background: #e6ebff;
+        border-top: 1px solid #ddd;
+        text-align: center;
+    }
+    .footer-content p {
+        font-size: 12px;
+        margin: 4px 0;
+    }
+    .footer-small {
+        font-size: 12px;
+        color: #FA4616;
+    }
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    .container {
+        flex: 1;
+    }
+ 
+    </style>
+ 
+</head>
+ 
+<body>
+ 
+<div class="navbar">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/runpage">Submit Job</a>
+    <a href="/dashboard">Project Dashboard</a>
+</div>
+ 
+<div class="container">
+ 
+    <h1>Welcome to The CURgATOR</h1>
+ 
+    <p>
+        The CURgATOR is a cheminformatics tool designed to rapidly generate ML-ready 
+        molecular datasets from raw user provided data. In its entirety, 
+        The CURgATOR involes compound preprocessing, standardization, descriptor 
+        calculation, fingerprint generation, and data export in the click of a button.
+    </p>
+ 
+    <p>
+        Ultimately, we understand that computational chemistry continues to play
+        a valuable role in the field of drug discovery and drug design. We also recognize
+        that the barrier to entry for computational methods is often greater than 
+        scientists who may lack a computational background are willing to endure. 
+        In response to this, we have created a web-based platform/tool for what is 
+        arguably the most critical step in using ML-based models: <b>Data Curation</b>
+    </p>
+
+    <p>
+        While many pipelines already exist for data curation and preprocessing, few are
+        both open source and accessible to those without computational backgrounds. Even 
+        fewer, if any, are also built to accomodate datasets of Natural Product and 
+        Natural Product-Like compounds. These compounds often include characteristic 
+        features like increased percentages of sp3 carbons, greater frequency of 
+        stereocenters and ring systems, and aromaticity. In contrast to these other 
+        pipelines, The CURgATOR was design specifically with these features in mind. 
+    </p>
+    
+    <p>
+        To get started please click the button below! For more information about 
+        The CURgATOR, please visit the About page. 
+    </p>
+ 
+<a class="button" href="/runpage">
+    Launch The CURgATOR
+</a>
+ 
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <p><strong>CURgATOR — A tool for ALL scientists</strong></p>
+        <p class="footer-small">The Luesch Lab · University of Florida · College of Pharmacy · Department of Medicinal Chemistry</p>
+    </div>
+</footer>
+ 
+</body>
+ 
+</html>
+ 
