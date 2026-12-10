@@ -121,11 +121,7 @@ python -m uvicorn curgator.api:app --reload --host 127.0.0.1 --port 8000
 
 
 
-3. Open the browser:
-
-
-
-Open your browser and navigate to http://127.0.0.1:8000
+3. Open the browser and navigate to http://127.0.0.1:8000
 
 
 
