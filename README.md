@@ -6,7 +6,7 @@
 
 
 
-The CURgATOR is a fast, stereo-aware, 10-stage cheminformatics pipeline for use with all compounds, ranging from small molecules to complex peptidic natural products. To improve user accessibility, The CURgATOR is designed to accept minimal input (SMILES and InChI) and can be accessed via public webapp at <insert domain name later> or implemented on your local machine via CLI or uvicorn launch. The CURgATOR generates a wealth of information including a total of 17 descriptors, 5 standard 1D representations, and up to 8 2D fingerprint types including ECFP4 Binary, ECFP4 Count, ECFP6 Binary, ECFP6 Count, AP Binary, AP Count, MAP4C, and MAP6C.
+The CURgATOR is a fast, stereo-aware, 10-stage cheminformatics pipeline for use with all compounds, ranging from small molecules to complex peptidic natural products. To improve user accessibility, The CURgATOR is designed to accept minimal input (SMILES and InChI) and can be accessed via public webapp at **add link** or implemented on your local machine via CLI or uvicorn launch. The CURgATOR generates a wealth of information including a total of 17 descriptors, 5 standard 1D representations, and up to 8 2D fingerprint types including ECFP4 Binary, ECFP4 Count, ECFP6 Binary, ECFP6 Count, AP Binary, AP Count, MAP4C, and MAP6C.
 
 
 
@@ -24,6 +24,10 @@ The CURgATOR is a fast, stereo-aware, 10-stage cheminformatics pipeline for use 
 8. Extreme Compound Filter
 9. Fingerprint Generation
 10. Provenance Restoration
+
+
+
+If you have used The CURgATOR and found it useful, please cite the following article: **Add DOI/Preprint Info**
 
 
 
@@ -156,4 +160,8 @@ Example run command with selected fingerprints:
 ```bash
 python -m curgator.cli run --input "path\to\input" --output "path\to\output_directory" --fps ecfp4_binary map4c
 ```
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
