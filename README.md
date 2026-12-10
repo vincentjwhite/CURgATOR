@@ -1,8 +1,8 @@
-\# The CURgATOR
+# The CURgATOR
 
 
 
-\## Overview
+## Overview
 
 
 
@@ -10,7 +10,7 @@ The CURgATOR is a fast, stereo-aware, 10-stage cheminformatics pipeline for use 
 
 
 
-\### 10-Stages of The CURgATOR
+### 10-Stages of The CURgATOR
 
 
 
@@ -27,11 +27,11 @@ The CURgATOR is a fast, stereo-aware, 10-stage cheminformatics pipeline for use 
 
 
 
-\*\*If you have any questions, comments, or concerns regarding The CURgATOR please open a new issue and I will respond as soon as possible!\*\*
+**If you have any questions, comments, or concerns regarding The CURgATOR please open a new issue and I will respond as soon as possible!**
 
 
 
-\## Installation
+## Installation
 
 
 
@@ -47,15 +47,15 @@ git clone https://github.com/vincentjwhite/CURgATOR.git
 
 
 
-2\. Navigate to the project folder:
+2. Navigate to the project folder:
 
 ```bash
-cd <enter base path of the cloned repository>/CURgATOR
+cd <enter base path of the cloned repository>\CURgATOR
 ```
 
 
 
-3\. Clone the npcentric environment to confer required packages and dependencies:
+3. Clone the npcentric environment to confer required packages and dependencies:
 
 ```bash
 conda env create -f npcentric.yml
@@ -63,7 +63,7 @@ conda env create -f npcentric.yml
 
 
 
-4\. Activate newly cloned npcentric environment:
+4. Activate newly cloned npcentric environment:
 
 ```bash
 conda activate npcentric
@@ -71,7 +71,7 @@ conda activate npcentric
 
 
 
-5\. Install The CURgATOR from the local repository directory:
+5. Install The CURgATOR from the local repository directory:
 
 ```bash
 pip install --no-build-isolation --no-deps -e .
@@ -93,7 +93,7 @@ pip install --no-build-isolation --no-deps -e .
 
 
 
-\## Using The CURgATOR
+## Using The CURgATOR
 
 
 
@@ -101,19 +101,19 @@ As mentioned previously, The CURgATOR can be accessed as a CLI tool or through u
 
 
 
-\### Using The CURgATOR through uvicorn
+### Using The CURgATOR through uvicorn
 
 
 
 1. Navigate to the src folder:
 
 ```bash
-cd <enter base path of the cloned repository>/src
+cd <enter base path of the cloned repository>\src
 ```
 
 
 
-2\. Start the local server:
+2. Start the local server:
 
 ```bash
 python -m uvicorn curgator.api:app --reload --host 127.0.0.1 --port 8000
@@ -121,7 +121,7 @@ python -m uvicorn curgator.api:app --reload --host 127.0.0.1 --port 8000
 
 
 
-3\. Open the browser:
+3. Open the browser:
 
 
 
@@ -129,7 +129,7 @@ Open your browser and navigate to http://127.0.0.1:8000
 
 
 
-\### Using The CURgATOR through CLI
+### Using The CURgATOR through CLI
 
 
 
@@ -137,27 +137,27 @@ Open your browser and navigate to http://127.0.0.1:8000
 
 ```bash
 
-python -m curgator.cli run --input "path/to/input.csv" --output "path/to/output\_directory"
+python -m curgator.cli run --input "path\to\input.csv" --output "path\to\output_directory"
 
 ```
 
 
 
-\*\*NOTE:\*\* Optional arguments include:
+**NOTE:** Optional arguments include:
 
 
 
-* \*\*--job-id\*\* : Users can specify a job ID if desired although a default timestamped ID will be generated if not specified.
+* **--job-id** : Users can specify a job ID if desired although a default timestamped ID will be generated if not specified.
 
 
 
-* \*\*--fps\*\* : Users can select a smaller subset of the 8 fingerprint types available in THE CURgATOR. These should be provided as a space separated list. Options include ecfp4\_binary, ecfp4\_count, ecfp6\_binary, ecfp6\_count, ap\_binary, ap\_count, map4c, or map6c.
+* **--fps** : Users can select a smaller subset of the 8 fingerprint types available in THE CURgATOR. These should be provided as a space separated list. Options include ecfp4_binary, ecfp4_count, ecfp6_binary, ecfp6_count, ap_binary, ap_count, map4c, or map6c.
 
 
 
 Example run command with selected fingerprints:
 
 ```bash
-python -m curgator.cli run --input "path\\to\\input" --output "path\\to\\output\_directory" --fps ecfp4\_binary map4c
+python -m curgator.cli run --input "path\to\input" --output "path\to\output_directory" --fps ecfp4_binary map4c
 ```
 
