@@ -4,29 +4,32 @@
 # In[ ]:
 
 import os
-import shutil
 import uuid
 import json
 import zipfile
-import tempfile
 
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from curgator.pipeline import run_pipeline_from_csv
-from curgator.job_manager import submit_job
+from curgator.job_manager import submit_job, safe_load_json, get_queue_position
 from pathlib import Path
 
 app = FastAPI()
 
+def validate_job_id(job_id: str):
+    try:
+        uuid.UUID(job_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid job_id")
+
 base_dir = Path(__file__).resolve().parents[2]
-web_dir = base_dir / "src" / "web"
 status_dir = base_dir / "status"
 jobs_dir = base_dir / "jobs"
-tmp_dir = base_dir / "src" / "tmp"
 
 # serve static assets (css/js if needed later)
-app.mount("/static", StaticFiles(directory=str(web_dir)), name="static")
+app.mount("/static", StaticFiles(directory=str(base_dir / "src/curgator/web")), name="static")
+
 
 # -------------------
 # PAGES
@@ -34,19 +37,19 @@ app.mount("/static", StaticFiles(directory=str(web_dir)), name="static")
 
 @app.get("/")
 def home():
-    return FileResponse(str(web_dir / "index.html"))
+    return FileResponse(str(base_dir / "src/curgator/web/index.html"))
 
 @app.get("/about")
 def about():
-    return FileResponse(str(web_dir / "about.html"))
+    return FileResponse(str(base_dir / "src/curgator/web/about.html"))
 
 @app.get("/runpage")
 def runpage():
-    return FileResponse(str(web_dir / "run.html"))
+    return FileResponse(str(base_dir / "src/curgator/web/run.html"))
 
 @app.get("/dashboard")
 def dashboard():
-    return FileResponse(str(web_dir / "dashboard.html"))
+    return FileResponse(str(base_dir / "src/curgator/web/dashboard.html"))
 
 # -------------------
 # PIPELINE ENDPOINT
@@ -60,14 +63,10 @@ def run_pipeline(file: UploadFile = File(...), job_name: str = Form(None), selec
             selected_fps_list = json.loads(selected_fps_list)
         except Exception:
             selected_fps_list = None
-
-    suffix = Path(file.filename or "upload.csv").suffix or ".csv"
-    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix, prefix="curgator_") as tmp_file:
-        shutil.copyfileobj(file.file, tmp_file)
-        input_path = tmp_file.name
-
-    job_id = submit_job(input_path, job_name=job_name, selected_fps_list=selected_fps_list)
-
+            
+    csv_bytes = file.file.read()
+    job_id = submit_job(csv_bytes, job_name=job_name, selected_fps_list=selected_fps_list)
+    
     return {
         "job_id": job_id,
         "status_url": f"/status/{job_id}",
@@ -76,17 +75,20 @@ def run_pipeline(file: UploadFile = File(...), job_name: str = Form(None), selec
 
 @app.get("/status/{job_id}")
 def get_status(job_id: str):
-
+    validate_job_id(job_id)
     path = str(status_dir / f"{job_id}.json")
 
     if not os.path.exists(path):
         return {"status": "unknown"}
 
-    with open(path, "r") as f:
-        return json.load(f)
+    data = safe_load_json(path, {"status": "unknown"})
+    if data.get("status") == "queued":
+        data["queue_position"] = get_queue_position(job_id)
+    return data
 
 @app.get("/download/{job_id}")
 def download(job_id: str):
+    validate_job_id(job_id)
     zip_path = str(jobs_dir / job_id / f"{job_id}.zip")
 
     if not os.path.isfile(zip_path):
@@ -99,13 +101,24 @@ def download(job_id: str):
     )
 
 @app.get("/jobs")
-def get_jobs():
+def get_jobs(job_ids: str = None):
     jobs = []
 
-    if not status_dir.exists():
+    if not status_dir.exists() or not job_ids:
         return []
 
-    for f in status_dir.glob("*.json"):
+    requested_ids = [jid.strip() for jid in job_ids.split(",") if jid.strip()]
+
+    for jid in requested_ids:
+        try:
+            uuid.UUID(jid)
+        except ValueError:
+            continue
+
+        f = status_dir / f"{jid}.json"
+        if not f.exists():
+            continue
+
         try:
             d = json.loads(f.read_text())
 
@@ -113,6 +126,7 @@ def get_jobs():
                 "job_id": d.get("job_id"),
                 "job_name": d.get("job_name"),
                 "status": d.get("status"),
+                "queue_position": get_queue_position(d.get("job_id")) if d.get("status") == "queued" else None,
                 "submitted_time": d.get("submitted_time"),
                 "completed_time": d.get("completed_time")
             })
@@ -124,7 +138,7 @@ def get_jobs():
 
 @app.get("/job/{job_id}/summary")
 def get_job_summary(job_id: str):
-
+    validate_job_id(job_id)
     zip_path = jobs_dir / job_id / f"{job_id}.zip"
 
     if not zip_path.exists():

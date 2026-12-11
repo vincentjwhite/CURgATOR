@@ -141,7 +141,8 @@
  
 async function loadJobs() {
     try {
-        const res = await fetch("/jobs");
+        const savedJobs = JSON.parse(localStorage.getItem("curgator_jobs") || "[]");
+        const res = await fetch(`/jobs?job_ids=${encodeURIComponent(savedJobs.join(","))}`);
         const jobs = await res.json();
         const table = document.getElementById("jobs");
  
@@ -182,8 +183,11 @@ async function loadJobs() {
             
             const statusClass = (j.status || "").toLowerCase();
             
-            const statusLabel = (j.status || "")
+            let statusLabel = (j.status || "")
                 .charAt(0).toUpperCase() + (j.status || "").slice(1);
+            if (statusClass === "queued" && j.queue_position) {
+                statusLabel = `Queued (#${j.queue_position})`;
+            }
  
             return `
 <tr onclick="openDrawer('${j.job_id}', '${j.status}')" class="job-row-click">

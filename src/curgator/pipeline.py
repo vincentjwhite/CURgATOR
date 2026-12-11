@@ -2,6 +2,7 @@
 # coding: utf-8
 
 import os
+import io
 import shutil
 import numpy as np
 import pandas as pd
@@ -23,9 +24,10 @@ def format_summary(summary):
 
     return "\n".join(lines)
 
-def run_pipeline_from_csv(input_csv: str, output_dir: str, job_id: str, selected_fps_list=None):
+def run_pipeline_from_csv(input_csv, output_dir: str, job_id: str, selected_fps_list=None):
     try:
-        df = pd.read_csv(input_csv, encoding="utf-8", low_memory=False)  
+        source = io.BytesIO(input_csv) if isinstance(input_csv, (bytes, bytearray)) else input_csv
+        df = pd.read_csv(source, encoding="utf-8", low_memory=False) 
     except Exception as e:
         raise ValueError(f"Failed to read input .CSV: {e}")
     return run_pipeline(df, output_dir, job_id, selected_fps_list=selected_fps_list)

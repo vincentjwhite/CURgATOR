@@ -257,10 +257,23 @@ async function submitAll() {
         formData.append("selected_fps_list", JSON.stringify(selectedFPS));
  
         try {
-            await fetch("/run", {
+            const res = await fetch("/run", {
                 method: "POST",
                 body: formData
             });
+            if (res.ok) {
+                const data = await res.json();
+                console.log("/run response JSON:", data);
+                const id = data.job_id || data.id;
+                if (id) {
+                    const savedJobs = JSON.parse(localStorage.getItem("curgator_jobs") || "[]");
+                    if (!savedJobs.includes(id)) {
+                        savedJobs.unshift(id);
+                        localStorage.setItem("curgator_jobs", JSON.stringify(savedJobs));
+                    }
+                    console.log("Saved curgator_jobs:", localStorage.getItem("curgator_jobs"));
+                }
+            }
         } catch (err) {
             console.error("Submission failed:", err);
         }
