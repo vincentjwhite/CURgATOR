@@ -54,34 +54,39 @@
     <h1>Welcome to The CURgATOR</h1>
  
     <p>
-        The CURgATOR is a cheminformatics tool designed to rapidly generate ML-ready 
-        molecular datasets from raw user provided data. In its entirety, 
-        The CURgATOR involes compound preprocessing, standardization, descriptor 
-        calculation, fingerprint generation, and data export in the click of a button.
-    </p>
- 
-    <p>
-        Ultimately, we understand that computational chemistry continues to play
-        a valuable role in the field of drug discovery and drug design. We also recognize
-        that the barrier to entry for computational methods is often greater than 
-        scientists who may lack a computational background are willing to endure. 
-        In response to this, we have created a web-based platform/tool for what is 
-        arguably the most critical step in using ML-based models: <b>Data Curation</b>
+        The CURgATOR is a natural products focused cheminformatics pipeline designed
+        to perform dataset preprocessing, standardization, descriptor calculation, 
+        fingerprint generation, and data export in the click of a button. We understand
+        that computational chemistry continues to play an increasing role in drug 
+        discovery and drug design, we also recognize that many of these tools are 
+        associated with steep learning curves. To mitigate a part of this, we have
+        developed a web-based platform that requires minimal input and provides users 
+        with a simple result file containing 17 new chemical descriptors, 5 standard 
+        1D representations, and up to 8 different types of 2D fingerprints for various 
+        downstream applications.
     </p>
 
     <p>
-        While many pipelines already exist for data curation and preprocessing, few are
-        both open source and accessible to those without computational backgrounds. Even 
-        fewer, if any, are also built to accomodate datasets of Natural Product and 
-        Natural Product-Like compounds. These compounds often include characteristic 
-        features like increased percentages of sp3 carbons, greater frequency of 
-        stereocenters and ring systems, and aromaticity. In contrast to these other 
-        pipelines, The CURgATOR was design specifically with these features in mind. 
+        While many pipelines for data curation exist, many strip stereocenters and 
+        aromatic features. This removal of key structural information ultimately makes
+        them incompatible for natural products datasets since a higher frequency of sp3 
+        carbons and aromatic systems are often associated with natural products and 
+        natural products inspired compounds. Furthermore, The CURgATOR does not stop 
+        at simple data pre-processing or curation. By extending to representation 
+        generation and physiochemical feature calculations, The CURgATOR provides a 
+        more complete result for users prior to downstream tasks.
     </p>
-    
+
     <p>
         To get started please click the button below! For more information about 
-        The CURgATOR, please visit the About page. 
+        The CURgATOR, please visit the About page or access the article at:
+        <br></br>
+        <b>DOI Coming Soon!</b>
+        <br></br>
+        If you are interested in using the CURgATOR on your local environment or using it 
+        as a CLI tool, please visit our GitHub:
+        <br></br>
+        <b>https://github.com/vincentjwhite/CURgATOR</b>
     </p>
  
 <a class="button" href="/runpage">
@@ -92,8 +97,11 @@
 
 <footer class="site-footer">
     <div class="footer-content">
-        <p><strong>CURgATOR — A tool for ALL scientists</strong></p>
+        <p><strong>The CURgATOR — A tool for all scientists</strong></p>
         <p class="footer-small">The Luesch Lab · University of Florida · College of Pharmacy · Department of Medicinal Chemistry</p>
+        <p class="footer-small">
+        Copyright (c) 2026 Vincent J. White and Hendrik Luesch · Released under the <a href="https://github.com/vincentjwhite/CURgATOR/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        </p>
     </div>
 </footer>
  

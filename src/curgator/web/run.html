@@ -22,6 +22,15 @@
         #jobTable {
             width: 100%;
         }
+        .column-note {
+            margin: 0 0 14px 0;
+            padding: 10px 12px;
+            border-left: 4px solid #0021A5;
+            background: #f0f3ff;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1a2433;
+        }
         .status-box {
             margin-top: 20px;
             font-weight: 500;
@@ -183,6 +192,10 @@
     <h1>Submit a Job to The CURgATOR</h1>
  
     <div class="card">
+
+        <p class="column-note">
+            <strong>Note:</strong> The uploaded CSV <strong>must</strong> include both <code>SMILES String</code> and <code>InChI</code> columns.
+        </p>
  
         <div id="jobTable"></div>
  
@@ -318,12 +331,13 @@ addRow();
 
 <footer class="site-footer">
     <div class="footer-content">
-        <p><strong>CURgATOR — A tool for ALL scientists</strong></p>
+        <p><strong>The CURgATOR — A tool for all scientists</strong></p>
         <p class="footer-small">The Luesch Lab · University of Florida · College of Pharmacy · Department of Medicinal Chemistry</p>
+        <p class="footer-small">
+        Copyright (c) 2026 Vincent J. White and Hendrik Luesch · Released under the <a href="https://github.com/vincentjwhite/CURgATOR/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        </p>
     </div>
 </footer>
     
 </body>
 </html>
- 
- 
