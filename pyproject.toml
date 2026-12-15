@@ -15,6 +15,9 @@ dependencies = [
     "rdkit",
     "mapchiral",
     "tqdm",
+    "pandas",
+    "scipy",
+    "h5py",
 ]
 
 [tool.setuptools.packages.find]
